@@ -40,11 +40,11 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 
 	//логика для d
 	if len(splitted) != 2 {
-		return "", fmt.Errorf("repeat format err")
+		return "", fmt.Errorf("invalid repeat format")
 	}
 
 	if splitted[0] != "d" {
-		return "", fmt.Errorf("repeat format err")
+		return "", fmt.Errorf("invalid repeat format")
 	}
 
 	interval, err := strconv.Atoi(splitted[1])
@@ -53,7 +53,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 	}
 
 	if interval < 1 || interval > maxdays {
-		return "", fmt.Errorf("days limit err")
+		return "", fmt.Errorf("interval must be 1..%d", maxdays)
 	}
 
 	date = date.AddDate(0, 0, interval)
@@ -68,11 +68,11 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 // функция, которая будет возвращать true, если первая дата больше второй
 func afterNow(date, now time.Time) bool {
 	// нормализация времени
-	y1, m1, d1 := now.Date()
-	nowN := time.Date(y1, m1, d1, 0, 0, 0, 0, time.UTC)
+	y1, m1, d1 := date.Date()
+	dateN := time.Date(y1, m1, d1, 0, 0, 0, 0, time.UTC)
 
-	y2, m2, d2 := date.Date()
-	dateN := time.Date(y2, m2, d2, 0, 0, 0, 0, time.UTC)
+	y2, m2, d2 := now.Date()
+	nowN := time.Date(y2, m2, d2, 0, 0, 0, 0, time.UTC)
 
 	return dateN.After(nowN)
 }

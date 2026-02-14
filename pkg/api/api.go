@@ -16,15 +16,18 @@ import (
 
 func Init() {
 	http.HandleFunc("/api/nextdate", nextDayHandler)
+	http.HandleFunc("/api/task", taskHandler)
 }
 
-func nextDayHandler(w http.ResponseWriter, req *http.Request) {
+func nextDayHandler(w http.ResponseWriter, r *http.Request) {
+
+	defer r.Body.Close()
 
 	// Чтобы получить значения GET-параметров now, date, repeat,
 	// в обработчике можно использовать метод FormValue
-	nowStr := req.FormValue("now")
-	date := req.FormValue("date")
-	repeat := req.FormValue("repeat")
+	nowStr := r.FormValue("now")
+	date := r.FormValue("date")
+	repeat := r.FormValue("repeat")
 
 	now, err := time.Parse(tlayout, nowStr)
 	if err != nil {
@@ -40,4 +43,15 @@ func nextDayHandler(w http.ResponseWriter, req *http.Request) {
 	}
 
 	w.Write([]byte(res))
+}
+
+func taskHandler(w http.ResponseWriter, r *http.Request) {
+
+	defer r.Body.Close()
+
+	switch r.Method {
+	// обработка других методов будет добавлена на следующих шагах
+	case http.MethodPost:
+		addTaskHandler(w, r)
+	}
 }
