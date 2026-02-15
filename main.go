@@ -12,11 +12,12 @@ func main() {
 	api.Init()
 
 	// вызов БД
-	err := db.Init("scheduler.db")
-
+	if err := db.Init("scheduler.db"); err != nil {
+		panic(err)
+	}
 	//запуск сервера
-	if err == nil {
-		http.Handle("/", http.FileServer(http.Dir("./web")))
-		http.ListenAndServe(":7540", nil)
+	http.Handle("/", http.FileServer(http.Dir("./web")))
+	if err := http.ListenAndServe(":7540", nil); err != nil {
+		panic(err)
 	}
 }

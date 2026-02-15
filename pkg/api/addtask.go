@@ -8,10 +8,9 @@ import (
 	"github.com/Mike-Ks/yandex_practicum_13_14th_sprint_final/pkg/db"
 )
 
-// здесь разместится функция addTaskHandler()
 func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 
-	// 1 Нужно десериализовать полученный в запросе JSON в переменную var task db.Task
+	// десериализация полученного в запросе JSON в переменную var task db.Task
 	var task db.Task
 
 	defer r.Body.Close()
@@ -21,19 +20,19 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// 2 Проверить, что поле task.Title не пустое
+	// проверка, что поле task.Title не пустое
 	if task.Title == "" {
 		writeError(w, "title empty", http.StatusBadRequest)
 		return
 	}
 
-	// 3 Проверить на корректность полученное значение task.Date.
+	// проверка на корректность полученного значения task.Date.
 	if err := checkDate(&task); err != nil {
 		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
-	// 4 Пришла очередь вызвать функцию db.AddTask(task), чтобы добавить задачу в базу данных.
+	// вызов функции db.AddTask(task), чтобы добавить задачу в базу данных.
 	id, err := db.AddTask(&task)
 	if err != nil {
 		writeError(w, err.Error(), http.StatusInternalServerError)
@@ -42,8 +41,7 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	writeJson(w, map[string]int64{"id": id})
 }
 
-// 3 Проверить на корректность полученное значение task.Date.
-// Это лучше сделать в отдельной функции checkDate(task *db.Task) error
+// проверка  полученного значения task.Date на корректность в отдельной функции
 func checkDate(task *db.Task) error {
 
 	// если сегодня (now) больше task.Date (t)
@@ -80,11 +78,7 @@ func checkDate(task *db.Task) error {
 	return nil
 }
 
-// 5 Осталось возвратить идентификатор добавленной задачи в виде JSON.
-// Так как обработчики API запросов возвращают данные в формате JSON,
-// то имеет смысл реализовать отдельную функцию, например, writeJson(w http.ResponseWriter, data any),
-// которая будет сериализовать data в JSON.
-
+// функция сериализует data в JSON.
 func writeJson(w http.ResponseWriter, data any) {
 	// сериализуем данные
 	resp, err := json.Marshal(data)
@@ -93,11 +87,11 @@ func writeJson(w http.ResponseWriter, data any) {
 		return
 	}
 
-	// в заголовок записываем тип контента, у нас это данные в формате JSON
+	// запись в заголовок типа контента, у нас это данные в формате JSON
 	w.Header().Set("Content-Type", "application/json; charset=UTF-8")
 	// так как все успешно, то статус OK
 	w.WriteHeader(http.StatusOK)
-	// записываем сериализованные в JSON данные в тело ответа
+	// запись сериализованных в JSON данных в тело ответа
 	w.Write(resp)
 }
 

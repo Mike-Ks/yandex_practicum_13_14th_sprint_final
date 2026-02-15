@@ -9,14 +9,10 @@ import (
 	"github.com/Mike-Ks/yandex_practicum_13_14th_sprint_final/pkg/db"
 )
 
-// функция Init(). В ней будут регистрироваться все обработчики.
-// Вызывать её следует из server.Run() до запуcка сервера
+// В функции Init() регистрируются все обработчики.
 // Чтобы получить значения GET-параметров now, date, repeat,
-// в обработчике можно использовать метод (r *Request) FormValue(key string) string
+// в обработчике используется метод (r *Request) FormValue(key string) string
 // из пакета net/http.
-// При этом значение date и repeat вы можете сразу передавать
-// в виде строк в функцию NextDate().
-
 func Init() {
 	http.HandleFunc("/api/nextdate", nextDayHandler)
 	http.HandleFunc("/api/task", taskHandler)
@@ -29,7 +25,7 @@ func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()
 
 	// Чтобы получить значения GET-параметров now, date, repeat,
-	// в обработчике можно использовать метод FormValue
+	// в обработчике можно используется метод FormValue
 	nowStr := r.FormValue("now")
 	date := r.FormValue("date")
 	repeat := r.FormValue("repeat")
@@ -40,7 +36,7 @@ func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	// значение date и repeat можно сразу передавать в виде строк в функцию NextDate()
+	// значение date и repeat сразу передаются в виде строк в функцию NextDate()
 	res, err := NextDate(now, date, repeat)
 	if err != nil {
 		http.Error(w, err.Error(), http.StatusBadRequest)

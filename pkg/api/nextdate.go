@@ -1,4 +1,4 @@
-// nextdate.go может содержать написанную функцию NextDate()
+// nextdate.go содержит написанную функцию NextDate()
 // и обработчик запросов для api/nextdate
 package api
 

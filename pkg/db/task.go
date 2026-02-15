@@ -7,8 +7,7 @@ import (
 	_ "modernc.org/sqlite"
 )
 
-// Чтобы работать с задачей, нужно где-то хранить её параметры.
-// Создайте структуру Task с нужными полями.
+// структура Task с полями для хранения параметров задачи.
 type Task struct {
 	ID      string `json:"id"`
 	Date    string `json:"date,omitempty"`
@@ -17,11 +16,10 @@ type Task struct {
 	Repeat  string `json:"repeat,omitempty"`
 }
 
-// написать функцию AddTask(task *Task) (int64, error), которая будет
-// добавлять задачу в таблицу scheduler и возвращает идентификатор добавленной записи.
+// функция AddTask добавляет задачу в таблицу scheduler и возвращает идентификатор добавленной записи.
 func AddTask(task *Task) (int64, error) {
 	var id int64
-	// определите запрос
+
 	query := `INSERT INTO scheduler (date, title, comment, repeat) VALUES (?, ?, ?, ?)`
 	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat)
 	if err == nil {
@@ -55,7 +53,7 @@ func Tasks(limit int) ([]*Task, error) {
 	return tasks, nil
 }
 
-// функция по указанному id должна возвращать структуру или указатель на структуру Task
+// функция по указанному id возвращает структуру или указатель на структуру Task
 func GetTask(id string) (*Task, error) {
 	task := Task{}
 
