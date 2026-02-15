@@ -2,8 +2,11 @@
 package api
 
 import (
+	"encoding/json"
 	"net/http"
 	"time"
+
+	"github.com/Mike-Ks/yandex_practicum_13_14th_sprint_final/pkg/db"
 )
 
 // функция Init(). В ней будут регистрироваться все обработчики.
@@ -51,8 +54,65 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 	defer r.Body.Close()
 
 	switch r.Method {
-	// обработка других методов будет добавлена на следующих шагах
+
 	case http.MethodPost:
 		addTaskHandler(w, r)
+	case http.MethodGet:
+		getTaskHandler(w, r)
+	case http.MethodPut:
+		putTaskHandler(w, r)
+	default:
+		writeError(w, "method not allowed", 405)
 	}
+}
+
+func getTaskHandler(w http.ResponseWriter, r *http.Request) {
+
+	id := r.URL.Query().Get("id")
+
+	if id == "" {
+		writeError(w, "id required", http.StatusBadRequest)
+		return
+	}
+
+	task, err := db.GetTask(id)
+	if err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	writeJson(w, task)
+}
+
+func putTaskHandler(w http.ResponseWriter, r *http.Request) {
+
+	var task db.Task
+
+	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	// проверка наличия id
+	if task.ID == "" {
+		writeError(w, "id required", http.StatusBadRequest)
+		return
+	}
+
+	// проверка поля task.Title
+	if task.Title == "" {
+		writeError(w, "title empty", http.StatusBadRequest)
+		return
+	}
+
+	// проверка на корректность полученного значения task.Date.
+	if err := checkDate(&task); err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	err := db.UpdateTask(&task)
+	if err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+	writeJson(w, struct{}{})
 }

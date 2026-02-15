@@ -1,6 +1,9 @@
 package db
 
 import (
+	"database/sql"
+	"fmt"
+
 	_ "modernc.org/sqlite"
 )
 
@@ -50,4 +53,40 @@ func Tasks(limit int) ([]*Task, error) {
 		return nil, err
 	}
 	return tasks, nil
+}
+
+// функция по указанному id должна возвращать структуру или указатель на структуру Task
+func GetTask(id string) (*Task, error) {
+	task := Task{}
+
+	row := db.QueryRow("SELECT id, date, title, comment, repeat FROM scheduler WHERE id = ?", id)
+	err := row.Scan(&task.ID, &task.Date, &task.Title, &task.Comment, &task.Repeat)
+
+	if err == sql.ErrNoRows {
+		return nil, fmt.Errorf(`no row matches`)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("GetTask: %w", err)
+	}
+	return &task, nil
+}
+
+// функция для сохранения результатов редактирования
+func UpdateTask(task *Task) error {
+	// параметры пропущены, не забудьте указать WHERE
+	query := `UPDATE scheduler SET date=?, title=?, comment=?, repeat=? WHERE id=?`
+	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
+	if err != nil {
+		return err
+	}
+	// метод RowsAffected() возвращает количество записей к которым
+	// был применена SQL команда
+	count, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count == 0 {
+		return fmt.Errorf(`incorrect id for updating task`)
+	}
+	return nil
 }
