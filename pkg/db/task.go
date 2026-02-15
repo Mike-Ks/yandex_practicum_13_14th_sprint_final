@@ -73,7 +73,7 @@ func GetTask(id string) (*Task, error) {
 
 // функция для сохранения результатов редактирования
 func UpdateTask(task *Task) error {
-	// параметры пропущены, не забудьте указать WHERE
+
 	query := `UPDATE scheduler SET date=?, title=?, comment=?, repeat=? WHERE id=?`
 	res, err := db.Exec(query, task.Date, task.Title, task.Comment, task.Repeat, task.ID)
 	if err != nil {
@@ -87,6 +87,44 @@ func UpdateTask(task *Task) error {
 	}
 	if count == 0 {
 		return fmt.Errorf(`incorrect id for updating task`)
+	}
+	return nil
+}
+
+// функция удаления task по указанному id
+func DeleteTask(id string) error {
+
+	res, err := db.Exec(`DELETE FROM scheduler WHERE id=?`, id)
+	if err != nil {
+		return err
+	}
+
+	count, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+
+	if count == 0 {
+		return fmt.Errorf("task not found")
+	}
+
+	return nil
+}
+
+// функция для обновления даты повторяющегося события
+func UpdateDate(next string, id string) error {
+
+	res, err := db.Exec(`UPDATE scheduler SET date=? WHERE id=?`, next, id)
+	if err != nil {
+		return err
+	}
+
+	count, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if count == 0 {
+		return fmt.Errorf(`task not found`)
 	}
 	return nil
 }

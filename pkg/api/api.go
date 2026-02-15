@@ -21,6 +21,7 @@ func Init() {
 	http.HandleFunc("/api/nextdate", nextDayHandler)
 	http.HandleFunc("/api/task", taskHandler)
 	http.HandleFunc("/api/tasks", tasksHandler)
+	http.HandleFunc("/api/task/done", taskDoneHandler)
 }
 
 func nextDayHandler(w http.ResponseWriter, r *http.Request) {
@@ -61,6 +62,8 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 		getTaskHandler(w, r)
 	case http.MethodPut:
 		putTaskHandler(w, r)
+	case http.MethodDelete:
+		deleteTaskHandler(w, r)
 	default:
 		writeError(w, "method not allowed", 405)
 	}
@@ -114,5 +117,74 @@ func putTaskHandler(w http.ResponseWriter, r *http.Request) {
 		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
+	writeJson(w, struct{}{})
+}
+
+func taskDoneHandler(w http.ResponseWriter, r *http.Request) {
+
+	// проверка метода
+	if r.Method != http.MethodPost {
+		writeError(w, "method POST expected", http.StatusBadRequest)
+		return
+	}
+
+	id := r.URL.Query().Get("id")
+	if id == "" {
+		writeError(w, "id required", http.StatusBadRequest)
+		return
+	}
+
+	task, err := db.GetTask(id)
+	if err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	// если задача одноразовая
+	if task.Repeat == "" {
+		if err := db.DeleteTask(id); err != nil {
+			writeError(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		writeJson(w, struct{}{})
+		return
+	}
+
+	// если задача периодическая
+	now := time.Now()
+
+	next, err := NextDate(now, task.Date, task.Repeat)
+	if err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	if err := db.UpdateDate(next, id); err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	writeJson(w, struct{}{})
+}
+
+func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
+
+	// проверка метода
+	if r.Method != http.MethodDelete {
+		writeError(w, "method DELETE expected", http.StatusBadRequest)
+		return
+	}
+
+	id := r.URL.Query().Get("id")
+	if id == "" {
+		writeError(w, "id required", http.StatusBadRequest)
+		return
+	}
+
+	if err := db.DeleteTask(id); err != nil {
+		writeError(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
 	writeJson(w, struct{}{})
 }
