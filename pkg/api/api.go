@@ -17,6 +17,7 @@ import (
 func Init() {
 	http.HandleFunc("/api/nextdate", nextDayHandler)
 	http.HandleFunc("/api/task", taskHandler)
+	http.HandleFunc("/api/tasks", tasksHandler)
 }
 
 func nextDayHandler(w http.ResponseWriter, r *http.Request) {
