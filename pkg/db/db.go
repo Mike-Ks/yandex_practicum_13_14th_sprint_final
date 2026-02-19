@@ -43,3 +43,16 @@ func Init(dbFile string) error {
 	}
 	return nil
 }
+
+func Close() error {
+	if db == nil {
+		return nil
+	}
+
+	err := db.Close()
+	if err != nil {
+		return err
+	}
+
+	return nil
+}

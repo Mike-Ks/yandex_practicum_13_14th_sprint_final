@@ -22,7 +22,10 @@ func Init() {
 
 func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 
-	defer r.Body.Close()
+	if r.Method != http.MethodGet {
+		writeError(w, "method GET expected", http.StatusBadRequest)
+		return
+	}
 
 	// Чтобы получить значения GET-параметров now, date, repeat,
 	// в обработчике можно используется метод FormValue
@@ -30,16 +33,16 @@ func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 	date := r.FormValue("date")
 	repeat := r.FormValue("repeat")
 
-	now, err := time.Parse(tlayout, nowStr)
+	now, err := time.Parse(Tlayout, nowStr)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
 	// значение date и repeat сразу передаются в виде строк в функцию NextDate()
 	res, err := NextDate(now, date, repeat)
 	if err != nil {
-		http.Error(w, err.Error(), http.StatusBadRequest)
+		writeError(w, err.Error(), http.StatusBadRequest)
 		return
 	}
 
@@ -47,8 +50,6 @@ func nextDayHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func taskHandler(w http.ResponseWriter, r *http.Request) {
-
-	defer r.Body.Close()
 
 	switch r.Method {
 
@@ -61,7 +62,7 @@ func taskHandler(w http.ResponseWriter, r *http.Request) {
 	case http.MethodDelete:
 		deleteTaskHandler(w, r)
 	default:
-		writeError(w, "method not allowed", 405)
+		writeError(w, "method not allowed", http.StatusMethodNotAllowed)
 	}
 }
 
@@ -164,12 +165,6 @@ func taskDoneHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func deleteTaskHandler(w http.ResponseWriter, r *http.Request) {
-
-	// проверка метода
-	if r.Method != http.MethodDelete {
-		writeError(w, "method DELETE expected", http.StatusBadRequest)
-		return
-	}
 
 	id := r.URL.Query().Get("id")
 	if id == "" {

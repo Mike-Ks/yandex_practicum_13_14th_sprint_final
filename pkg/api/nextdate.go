@@ -9,8 +9,8 @@ import (
 	"time"
 )
 
-const tlayout = "20060102"
-const maxdays = 400
+const Tlayout = "20060102"
+const MaxDays = 400
 
 // использовать функцию time.AddDate(), которая добавляет ко времени указанное количество лет, месяцев и дней
 // в цикле вызывать AddDate до тех пор, пока дата не станет больше времени now
@@ -20,7 +20,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		return "", fmt.Errorf("event not repeatable")
 	}
 
-	date, err := time.Parse(tlayout, dstart)
+	date, err := time.Parse(Tlayout, dstart)
 	if err != nil {
 		return "", err
 	}
@@ -33,7 +33,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		for !afterNow(date, now) {
 			date = date.AddDate(1, 0, 0)
 		}
-		return date.Format(tlayout), nil
+		return date.Format(Tlayout), nil
 	}
 
 	splitted := strings.Fields(repeat)
@@ -52,8 +52,8 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		return "", err
 	}
 
-	if interval < 1 || interval > maxdays {
-		return "", fmt.Errorf("interval must be 1..%d", maxdays)
+	if interval < 1 || interval > MaxDays {
+		return "", fmt.Errorf("interval must be 1..%d", MaxDays)
 	}
 
 	date = date.AddDate(0, 0, interval)
@@ -62,7 +62,7 @@ func NextDate(now time.Time, dstart string, repeat string) (string, error) {
 		date = date.AddDate(0, 0, interval)
 	}
 
-	return date.Format(tlayout), nil
+	return date.Format(Tlayout), nil
 }
 
 // функция, которая будет возвращать true, если первая дата больше второй

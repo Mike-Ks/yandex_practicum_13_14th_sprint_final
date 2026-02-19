@@ -6,6 +6,8 @@ import (
 	"github.com/Mike-Ks/yandex_practicum_13_14th_sprint_final/pkg/db"
 )
 
+const TasksLimit = 50
+
 type TasksResp struct {
 	Tasks []*db.Task `json:"tasks"`
 }
@@ -18,7 +20,7 @@ func tasksHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	tasks, err := db.Tasks(50) // в параметре максимальное количество записей
+	tasks, err := db.Tasks(TasksLimit) // в параметре максимальное количество записей
 	if err != nil {
 		writeError(w, err.Error(), http.StatusInternalServerError)
 		return

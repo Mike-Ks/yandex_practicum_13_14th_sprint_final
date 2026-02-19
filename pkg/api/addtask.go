@@ -13,8 +13,6 @@ func addTaskHandler(w http.ResponseWriter, r *http.Request) {
 	// десериализация полученного в запросе JSON в переменную var task db.Task
 	var task db.Task
 
-	defer r.Body.Close()
-
 	if err := json.NewDecoder(r.Body).Decode(&task); err != nil {
 		writeError(w, err.Error(), http.StatusBadRequest)
 		return
@@ -50,11 +48,11 @@ func checkDate(task *db.Task) error {
 
 	// если task.Date пустая строка, то присваиваем ему текущее время
 	if task.Date == "" {
-		task.Date = now.Format(tlayout)
+		task.Date = now.Format(Tlayout)
 	}
 
 	// проверяем, что в task.Date указана корректная дата
-	t, err := time.Parse(tlayout, task.Date)
+	t, err := time.Parse(Tlayout, task.Date)
 	if err != nil {
 		return err
 	}
@@ -69,7 +67,7 @@ func checkDate(task *db.Task) error {
 	if afterNow(now, t) {
 		if task.Repeat == "" {
 			// если правила повторения нет, то берём сегодняшнее число
-			task.Date = now.Format(tlayout)
+			task.Date = now.Format(Tlayout)
 		} else {
 			// в противном случае, берём вычисленную ранее следующую дату
 			task.Date = next
@@ -97,9 +95,13 @@ func writeJson(w http.ResponseWriter, data any) {
 
 // вспомогательная функция, пишущая ошибки
 func writeError(w http.ResponseWriter, msg string, code int) {
+	// кодирование заранее, на случай, если надо будет отправить HTTP-статус ошибки
+	payload, err := json.Marshal(map[string]string{"error": msg})
+	if err != nil {
+		http.Error(w, err.Error(), http.StatusInternalServerError)
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(code)
-	json.NewEncoder(w).Encode(map[string]string{
-		"error": msg,
-	})
+	w.Write(payload)
 }
